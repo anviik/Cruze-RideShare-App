@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cruze – Campus Carpooling Platform | Full Documentation</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #fff;
+    color: #1f2937;
+    line-height: 1.6;
+  }
+
+  /* ── Print ── */
+  @media print {
+    .no-print { display: none !important; }
+    body { font-size: 11pt; }
+    .page-break { page-break-before: always; }
+    section { page-break-inside: avoid; }
+    h1, h2, h3 { page-break-after: avoid; }
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 40px;
+    position: relative;
+  }
+  .cover-logo { font-size: 72px; margin-bottom: 20px; }
+  .cover h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+  .cover .tagline { font-size: 22px; color: #bfdbfe; margin-bottom: 40px; font-weight: 300; }
+  .cover-meta {
+    display: flex; gap: 40px; margin-top: 40px; flex-wrap: wrap; justify-content: center;
+  }
+  .cover-meta-item { text-align: center; }
+  .cover-meta-item .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #93c5fd; margin-bottom: 4px; }
+  .cover-meta-item .value { font-size: 16px; font-weight: 600; }
+  .cover-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50px; padding: 8px 20px; margin: 6px; font-size: 13px;
+  }
+  .cover-badges { margin-top: 32px; }
+
+  /* ── Layout ── */
+  .content { max-width: 960px; margin: 0 auto; padding: 60px 40px; }
+  .toc-page { padding: 60px 40px; max-width: 960px; margin: 0 auto; }
+
+  /* ── Section Headers ── */
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 3px solid #1e40af; padding-bottom: 12px; margin-bottom: 32px; margin-top: 48px;
+  }
+  .section-number {
+    background: #1e40af; color: #fff; width: 36px; height: 36px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 26px; font-weight: 700; color: #111827; }
+
+  h3 { font-size: 18px; font-weight: 700; color: #1e40af; margin: 28px 0 12px; }
+  h4 { font-size: 15px; font-weight: 600; color: #374151; margin: 20px 0 8px; }
+  p { margin-bottom: 12px; color: #374151; }
+
+  /* ── Table of Contents ── */
+  .toc-title { font-size: 32px; font-weight: 800; color: #111827; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 3px solid #1e40af; }
+  .toc-item {
+    display: flex; align-items: center; padding: 10px 0;
+    border-bottom: 1px dashed #e5e7eb; color: #374151; text-decoration: none;
+    font-size: 15px;
+  }
+  .toc-item:hover { color: #1e40af; }
+  .toc-num { font-weight: 700; color: #1e40af; min-width: 32px; }
+  .toc-dots { flex: 1; border-bottom: 2px dotted #d1d5db; margin: 0 10px; height: 1px; align-self: flex-end; margin-bottom: 4px; }
+  .toc-pg { font-weight: 600; color: #6b7280; font-size: 13px; }
+  .toc-section { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; font-weight: 600; margin: 24px 0 8px; }
+
+  /* ── Cards ── */
+  .card {
+    background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 20px; margin-bottom: 16px;
+  }
+  .card-blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card-green { background: #f0fdf4; border-color: #bbf7d0; }
+  .card-yellow { background: #fffbeb; border-color: #fde68a; }
+  .card-red { background: #fef2f2; border-color: #fecaca; }
+  .card-purple { background: #faf5ff; border-color: #e9d5ff; }
+
+  /* ── Architecture Diagram ── */
+  .arch-diagram {
+    background: #0f172a; border-radius: 16px; padding: 40px;
+    font-family: 'Courier New', monospace; color: #e2e8f0;
+    margin: 24px 0; overflow-x: auto;
+  }
+  .arch-diagram pre { white-space: pre; line-height: 1.8; font-size: 12px; }
+  .arch-blue { color: #60a5fa; }
+  .arch-green { color: #34d399; }
+  .arch-yellow { color: #fbbf24; }
+  .arch-pink { color: #f472b6; }
+  .arch-gray { color: #94a3b8; }
+
+  /* ── Flow Diagram ── */
+  .flow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    margin: 20px 0; padding: 20px; background: #f8fafc;
+    border-radius: 12px; border: 1px solid #e5e7eb;
+  }
+  .flow-box {
+    background: #1e40af; color: #fff; border-radius: 8px;
+    padding: 10px 16px; font-size: 13px; font-weight: 600; text-align: center;
+  }
+  .flow-box.green { background: #16a34a; }
+  .flow-box.orange { background: #d97706; }
+  .flow-box.red { background: #dc2626; }
+  .flow-box.purple { background: #7c3aed; }
+  .flow-box.gray { background: #6b7280; }
+  .flow-box.outline { background: #fff; color: #1e40af; border: 2px solid #1e40af; }
+  .flow-arrow { font-size: 20px; color: #9ca3af; padding: 0 4px; }
+  .flow-label { font-size: 11px; color: #6b7280; text-align: center; margin-top: 4px; }
+
+  /* ── DB Schema ── */
+  .db-table {
+    border: 2px solid #1e40af; border-radius: 10px; margin-bottom: 20px; overflow: hidden;
+  }
+  .db-table-header {
+    background: #1e40af; color: #fff; padding: 10px 16px;
+    font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;
+  }
+  .db-table-row {
+    display: flex; align-items: center; padding: 8px 16px;
+    border-bottom: 1px solid #e5e7eb; font-size: 13px;
+  }
+  .db-table-row:last-child { border-bottom: none; }
+  .db-table-row:nth-child(even) { background: #f8fafc; }
+  .db-col-name { font-family: 'Courier New', monospace; font-weight: 600; min-width: 180px; color: #1e40af; }
+  .db-col-type { color: #7c3aed; min-width: 120px; font-family: 'Courier New', monospace; font-size: 12px; }
+  .db-col-note { color: #6b7280; font-size: 12px; }
+  .db-pk { background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+  .db-fk { background: #ede9fe; color: #5b21b6; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 4px; }
+  .db-uq { background: #dcfce7; color: #14532d; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+  /* ── API Table ── */
+  .api-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  .api-table th { background: #1e40af; color: #fff; padding: 10px 14px; text-align: left; }
+  .api-table td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .api-table tr:nth-child(even) td { background: #f8fafc; }
+  .method {
+    display: inline-block; border-radius: 4px; padding: 2px 8px;
+    font-size: 11px; font-weight: 700; font-family: 'Courier New', monospace;
+  }
+  .get { background: #dcfce7; color: #14532d; }
+  .post { background: #dbeafe; color: #1e3a8a; }
+  .put { background: #fef3c7; color: #78350f; }
+  .delete { background: #fee2e2; color: #7f1d1d; }
+  .endpoint { font-family: 'Courier New', monospace; color: #1e40af; font-size: 12px; }
+  .auth-badge { background: #e0e7ff; color: #3730a3; border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+
+  /* ── Tech Stack Grid ── */
+  .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+  .tech-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 16px; text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .tech-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .tech-card .name { font-weight: 700; color: #111827; font-size: 14px; margin-bottom: 4px; }
+  .tech-card .detail { font-size: 12px; color: #6b7280; }
+
+  /* ── Screens Grid ── */
+  .screens-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+  .screen-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px; display: flex; align-items: flex-start; gap: 12px;
+  }
+  .screen-icon { font-size: 24px; flex-shrink: 0; }
+  .screen-name { font-weight: 700; color: #111827; font-size: 14px; }
+  .screen-desc { font-size: 12px; color: #6b7280; margin-top: 3px; }
+
+  /* ── Feature Checklist ── */
+  .checklist { list-style: none; margin: 16px 0; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 14px;
+  }
+  .check { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Payment Flow Diagram ── */
+  .payment-flow {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 0; margin: 24px 0; position: relative;
+  }
+  .pf-step {
+    text-align: center; padding: 16px 8px; position: relative;
+  }
+  .pf-step::after {
+    content: '→'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+    font-size: 20px; color: #9ca3af; z-index: 1;
+  }
+  .pf-step:last-child::after { display: none; }
+  .pf-circle {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 8px;
+  }
+  .pf-label { font-size: 11px; color: #374151; font-weight: 600; }
+  .pf-sub { font-size: 10px; color: #9ca3af; margin-top: 2px; }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 2px solid #e5e7eb; margin: 40px 0; }
+
+  /* ── Print Button ── */
+  .print-btn {
+    position: fixed; bottom: 30px; right: 30px; z-index: 100;
+    background: #1e40af; color: #fff; border: none; border-radius: 50px;
+    padding: 14px 24px; font-size: 15px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(30,64,175,0.4);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .print-btn:hover { background: #1e3a8a; }
+
+  /* ── Inline Code ── */
+  code {
+    background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px;
+    padding: 1px 6px; font-family: 'Courier New', monospace; font-size: 12px;
+    color: #1e40af;
+  }
+  pre.code-block {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 20px; margin: 16px 0; overflow-x: auto;
+    font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.7;
+  }
+
+  /* ── Info Box ── */
+  .info-box {
+    border-left: 4px solid #1e40af; background: #eff6ff;
+    padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    font-size: 13px; color: #1e3a8a;
+  }
+  .warn-box {
+    border-left: 4px solid #d97706; background: #fffbeb;
+    padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 16px 0;
+    font-size: 13px; color: #78350f;
+  }
+
+  /* ── Two columns ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
+
+  /* ── Relations diagram ── */
+  .relations {
+    background: #0f172a; border-radius: 16px; padding: 32px;
+    margin: 24px 0; overflow-x: auto;
+  }
+  .relations svg { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     COVER PAGE
+══════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo">🚗</div>
+  <h1>Cruze</h1>
+  <div class="tagline">Campus Carpooling Platform — Full Technical Documentation</div>
+
+  <div class="cover-badges">
+    <span class="cover-badge">⚛️ React Native + Expo</span>
+    <span class="cover-badge">🟩 Node.js + Express</span>
+    <span class="cover-badge">🐍 Python FastAPI</span>
+    <span class="cover-badge">🗄️ Supabase PostgreSQL</span>
+    <span class="cover-badge">💳 Stripe Payments</span>
+    <span class="cover-badge">🗺️ Google Maps</span>
+    <span class="cover-badge">🐳 Docker</span>
+  </div>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="label">Version</div>
+      <div class="value">1.0 MVP</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Date</div>
+      <div class="value">March 2026</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Platform</div>
+      <div class="value">iOS + Android + Web</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Services</div>
+      <div class="value">3 Microservices</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Database</div>
+      <div class="value">6 Tables</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">API Endpoints</div>
+      <div class="value">22 Endpoints</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TABLE OF CONTENTS
+══════════════════════════════════════════════ -->
+<div class="toc-page page-break">
+  <div class="toc-title">📋 Table of Contents</div>
+
+  <div class="toc-section">Overview</div>
+  <div class="toc-item"><span class="toc-num">1</span> Project Overview &amp; Purpose<span class="toc-dots"></span><span class="toc-pg">3</span></div>
+  <div class="toc-item"><span class="toc-num">2</span> System Architecture<span class="toc-dots"></span><span class="toc-pg">4</span></div>
+  <div class="toc-item"><span class="toc-num">3</span> Tech Stack<span class="toc-dots"></span><span class="toc-pg">5</span></div>
+
+  <div class="toc-section">Backend</div>
+  <div class="toc-item"><span class="toc-num">4</span> API Reference — All Endpoints<span class="toc-dots"></span><span class="toc-pg">6</span></div>
+  <div class="toc-item"><span class="toc-num">5</span> Authentication &amp; Authorization<span class="toc-dots"></span><span class="toc-pg">8</span></div>
+  <div class="toc-item"><span class="toc-num">6</span> Ride Matching Algorithm (Matcher Service)<span class="toc-dots"></span><span class="toc-pg">9</span></div>
+
+  <div class="toc-section">Database</div>
+  <div class="toc-item"><span class="toc-num">7</span> Database Schema &amp; Tables<span class="toc-dots"></span><span class="toc-pg">10</span></div>
+  <div class="toc-item"><span class="toc-num">8</span> Database Functions &amp; Triggers<span class="toc-dots"></span><span class="toc-pg">13</span></div>
+  <div class="toc-item"><span class="toc-num">9</span> Row Level Security (RLS)<span class="toc-dots"></span><span class="toc-pg">14</span></div>
+
+  <div class="toc-section">Features</div>
+  <div class="toc-item"><span class="toc-num">10</span> Payment Flow (Stripe)<span class="toc-dots"></span><span class="toc-pg">15</span></div>
+  <div class="toc-item"><span class="toc-num">11</span> Seat Booking &amp; Concurrency<span class="toc-dots"></span><span class="toc-pg">16</span></div>
+  <div class="toc-item"><span class="toc-num">12</span> Notifications System<span class="toc-dots"></span><span class="toc-pg">17</span></div>
+
+  <div class="toc-section">Mobile App</div>
+  <div class="toc-item"><span class="toc-num">13</span> Mobile App — Screens &amp; Navigation<span class="toc-dots"></span><span class="toc-pg">18</span></div>
+  <div class="toc-item"><span class="toc-num">14</span> User Flows &amp; Journeys<span class="toc-dots"></span><span class="toc-pg">19</span></div>
+
+  <div class="toc-section">Deployment</div>
+  <div class="toc-item"><span class="toc-num">15</span> Docker &amp; Local Setup<span class="toc-dots"></span><span class="toc-pg">20</span></div>
+  <div class="toc-item"><span class="toc-num">16</span> Environment Variables<span class="toc-dots"></span><span class="toc-pg">21</span></div>
+  <div class="toc-item"><span class="toc-num">17</span> Feature Checklist<span class="toc-dots"></span><span class="toc-pg">22</span></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — PROJECT OVERVIEW
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2>Project Overview &amp; Purpose</h2>
+  </div>
+
+  <p><strong>Cruze</strong> is a campus carpooling platform that connects university students who are driving between locations with riders who want to go the same way. The goal is to reduce travel costs, ease campus parking pressure, and build community connections among students.</p>
+
+  <div class="two-col" style="margin-top:24px">
+    <div class="card card-blue">
+      <h4>🧑‍✈️ For Drivers</h4>
+      <p style="font-size:13px">Post trips with pickup location, destination, departure time, available seats, and optional price per seat. Accept or reject rider requests. Get paid through Stripe when riders book.</p>
+    </div>
+    <div class="card card-green">
+      <h4>🙋 For Riders</h4>
+      <p style="font-size:13px">Browse all available rides or search by location and date. See trips sorted by proximity to your location. Request a seat, pay securely via Stripe, and rate your driver afterwards.</p>
+    </div>
+  </div>
+
+  <h3>Core Features</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Driver posts trip with origin, destination, departure time, seat count, and price</li>
+    <li><span class="check">✅</span> Riders browse ALL available rides without needing to enter a location</li>
+    <li><span class="check">✅</span> Filter rides by From/To text and date</li>
+    <li><span class="check">✅</span> GPS auto-detects user location to sort rides by proximity</li>
+    <li><span class="check">✅</span> Map view shows all trip pickup points as markers</li>
+    <li><span class="check">✅</span> Seat count decreases automatically and atomically when a rider is accepted</li>
+    <li><span class="check">✅</span> Trip marked "full" when seats reach zero — no more requests allowed</li>
+    <li><span class="check">✅</span> Stripe payment processed before booking is confirmed</li>
+    <li><span class="check">✅</span> Full profile editing: name, email, phone, about me, profile photo</li>
+    <li><span class="check">✅</span> Driver dashboard to accept/deny requests per trip</li>
+    <li><span class="check">✅</span> My Trips screen with upcoming / past / cancelled filter for both roles</li>
+    <li><span class="check">✅</span> In-app notifications for request events</li>
+    <li><span class="check">✅</span> Riders rate drivers 1–5 stars after a trip</li>
+    <li><span class="check">✅</span> Ride recommendation engine scores trips by distance + direction + time</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — SYSTEM ARCHITECTURE
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">2</div>
+    <h2>System Architecture</h2>
+  </div>
+
+  <p>Cruze is a <strong>microservices architecture</strong> with three containerised services, a managed cloud database, and a separate mobile client. All backend services communicate over a Docker bridge network.</p>
+
+  <div class="arch-diagram">
+    <pre>
+<span class="arch-yellow">┌─────────────────────────────────────────────────────────────────────────┐</span>
+<span class="arch-yellow">│                          CLIENT LAYER                                   │</span>
+<span class="arch-yellow">└─────────────────────────────────────────────────────────────────────────┘</span>
+          │                                    │
+<span class="arch-blue">┌─────────────────────┐</span>            <span class="arch-pink">┌─────────────────────────┐</span>
+<span class="arch-blue">│  React Frontend     │</span>            <span class="arch-pink">│  React Native Mobile    │</span>
+<span class="arch-blue">│  (Vite + Tailwind)  │</span>            <span class="arch-pink">│  (Expo SDK 51)          │</span>
+<span class="arch-blue">│  Port: 5173         │</span>            <span class="arch-pink">│  iOS + Android          │</span>
+<span class="arch-blue">└─────────┬───────────┘</span>            <span class="arch-pink">└────────────┬────────────┘</span>
+          │  REST API calls                   │  REST API calls
+          └──────────────────┬────────────────┘
+                             ▼
+<span class="arch-yellow">┌─────────────────────────────────────────────────────────────────────────┐</span>
+<span class="arch-yellow">│                     cruze-network (Docker Bridge)                       │</span>
+<span class="arch-yellow">│                                                                         │</span>
+<span class="arch-yellow">│  ┌──────────────────────────────────────────────────────────────────┐   │</span>
+<span class="arch-yellow">│  │              Backend API  (Node.js / Express)                    │   │</span>
+<span class="arch-yellow">│  │              Port: 3001                                          │   │</span>
+<span class="arch-yellow">│  │                                                                  │   │</span>
+<span class="arch-yellow">│  │   /api/trips    /api/requests    /api/me    /api/notifications   │   │</span>
+<span class="arch-yellow">│  │   /api/payments /api/ratings     /api/rider/history              │   │</span>
+<span class="arch-yellow">│  │                                                                  │   │</span>
+<span class="arch-yellow">│  │     ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────────┐   │   │</span>
+<span class="arch-yellow">│  │     │ Supabase │  │  Stripe  │  │  Google  │  │  Matcher   │   │   │</span>
+<span class="arch-yellow">│  │     │ (DB+Auth)│  │  (Pay)   │  │  Maps    │  │  :8000     │   │   │</span>
+<span class="arch-yellow">│  │     └──────────┘  └──────────┘  └──────────┘  └────────────┘   │   │</span>
+<span class="arch-yellow">│  └──────────────────────────────────────────────────────────────────┘   │</span>
+<span class="arch-yellow">│                                                                         │</span>
+<span class="arch-green">│  ┌──────────────────────────┐                                           │</span>
+<span class="arch-green">│  │  Matcher Microservice    │  ← called by backend on /api/trips/ranked │</span>
+<span class="arch-green">│  │  (Python / FastAPI)      │                                           │</span>
+<span class="arch-green">│  │  Port: 8000              │  Haversine scoring, trip ranking          │</span>
+<span class="arch-green">│  └──────────────────────────┘                                           │</span>
+<span class="arch-yellow">└─────────────────────────────────────────────────────────────────────────┘</span>
+          │
+<span class="arch-blue">┌─────────────────────────────────────────────────────────────────────────┐</span>
+<span class="arch-blue">│                     SUPABASE (Managed Cloud)                            │</span>
+<span class="arch-blue">│  PostgreSQL · JWT Auth · Row Level Security · Storage (avatars)         │</span>
+<span class="arch-blue">│  Tables: profiles · trips · ride_requests · payments · ratings ·        │</span>
+<span class="arch-blue">│          notifications                                                   │</span>
+<span class="arch-blue">└─────────────────────────────────────────────────────────────────────────┘</span>
+    </pre>
+  </div>
+
+  <h3>Service Communication</h3>
+  <table class="api-table">
+    <tr><th>From</th><th>To</th><th>Protocol</th><th>Purpose</th></tr>
+    <tr><td>Web / Mobile</td><td>Backend :3001</td><td>HTTPS REST + JWT</td><td>All app API calls</td></tr>
+    <tr><td>Backend</td><td>Supabase</td><td>HTTPS (service key)</td><td>DB reads/writes, bypasses RLS</td></tr>
+    <tr><td>Backend</td><td>Matcher :8000</td><td>HTTP (internal Docker)</td><td><code>POST /rank</code> for trip recommendations</td></tr>
+    <tr><td>Backend</td><td>Stripe API</td><td>HTTPS</td><td>Create PaymentIntents</td></tr>
+    <tr><td>Backend</td><td>Google Maps API</td><td>HTTPS</td><td>Distance + duration calculation</td></tr>
+    <tr><td>Stripe</td><td>Backend :3001/api/payments/webhook</td><td>HTTPS POST</td><td>Payment success/failure events</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — TECH STACK
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">3</div>
+    <h2>Tech Stack</h2>
+  </div>
+
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="icon">⚛️</div>
+      <div class="name">React Native + Expo</div>
+      <div class="detail">SDK 51 · TypeScript · iOS &amp; Android</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🌐</div>
+      <div class="name">React 18 + Vite</div>
+      <div class="detail">Web frontend · Tailwind CSS · React Router v6</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🟩</div>
+      <div class="name">Node.js + Express</div>
+      <div class="detail">REST API · Port 3001 · Helmet · CORS</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🐍</div>
+      <div class="name">Python FastAPI</div>
+      <div class="detail">Matcher service · Port 8000 · Pydantic</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🗄️</div>
+      <div class="name">Supabase</div>
+      <div class="detail">PostgreSQL · JWT Auth · RLS · Storage</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">💳</div>
+      <div class="name">Stripe</div>
+      <div class="detail">PaymentIntent API · Webhooks · React Native SDK</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🗺️</div>
+      <div class="name">Google Maps</div>
+      <div class="detail">Places Autocomplete · Distance Matrix · react-native-maps</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🐳</div>
+      <div class="name">Docker Compose</div>
+      <div class="detail">3 containerised services · bridge network</div>
+    </div>
+    <div class="tech-card">
+      <div class="icon">🧭</div>
+      <div class="name">React Navigation</div>
+      <div class="detail">Native Stack + Bottom Tabs · TypeScript typed</div>
+    </div>
+  </div>
+
+  <h3>Testing</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Frontend</h4>
+      <p style="font-size:13px">Vitest + React Testing Library. Component tests for Auth and TripCard.</p>
+    </div>
+    <div class="card">
+      <h4>Backend</h4>
+      <p style="font-size:13px">Jest + Supertest. Integration tests for trip routes (<code>__tests__/trips.test.js</code>).</p>
+    </div>
+    <div class="card">
+      <h4>Matcher</h4>
+      <p style="font-size:13px">Pytest. Unit tests for Haversine calculation and ranking algorithm.</p>
+    </div>
+    <div class="card">
+      <h4>CI/CD</h4>
+      <p style="font-size:13px">GitHub Actions workflows: <code>ci.yml</code> (test on PR), <code>deploy.yml</code> (deploy on merge to main).</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — API REFERENCE
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">4</div>
+    <h2>API Reference — All Endpoints</h2>
+  </div>
+
+  <div class="info-box">All endpoints except <code>GET /health</code> and <code>GET /api/trips/public</code> require a Supabase JWT in the <code>Authorization: Bearer &lt;token&gt;</code> header.</div>
+
+  <h3>Health</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/health</td><td>—</td><td>Service status + timestamp</td></tr>
+  </table>
+
+  <h3>Trips</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/trips/public</td><td>—</td><td>Browse open trips (unauthenticated, 20 limit)</td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/trips</td><td><span class="auth-badge">JWT</span></td><td>Search trips. Params: <code>from_lat</code>, <code>from_lng</code>, <code>radius_miles</code>, <code>date</code>, <code>limit</code></td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/trips/ranked</td><td><span class="auth-badge">JWT</span></td><td>Ranked trips via matcher. Params: <code>from_lat</code>, <code>from_lng</code>, <code>rider_lat</code>, <code>rider_lng</code>, <code>radius_miles</code>, <code>date</code></td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/trips/:id</td><td><span class="auth-badge">JWT</span></td><td>Trip detail with driver profile and all ride requests</td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/trips</td><td><span class="auth-badge">JWT driver</span></td><td>Create trip. Body: <code>from_address</code>, <code>from_lat</code>, <code>from_lng</code>, <code>to_address</code>, <code>to_lat</code>, <code>to_lng</code>, <code>depart_time</code>, <code>seats_total</code>, <code>price_per_seat</code>, <code>notes</code></td></tr>
+    <tr><td><span class="method put">PUT</span></td><td class="endpoint">/api/trips/:id</td><td><span class="auth-badge">JWT driver</span></td><td>Update trip. Body: <code>notes</code>, <code>depart_time</code>, <code>status</code></td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/trips/:id/request</td><td><span class="auth-badge">JWT rider</span></td><td>Rider requests a seat. Validates trip is open and has seats.</td></tr>
+  </table>
+
+  <h3>Ride Requests</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/requests/:id/accept</td><td><span class="auth-badge">JWT driver</span></td><td>Accept request. Calls <code>accept_ride_request()</code> PostgreSQL function (concurrency-safe). Sends notification to rider.</td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/requests/:id/deny</td><td><span class="auth-badge">JWT driver</span></td><td>Deny request. Sends notification to rider.</td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/requests/:id/cancel</td><td><span class="auth-badge">JWT rider</span></td><td>Rider cancels. If was accepted, restores seat + re-opens trip.</td></tr>
+  </table>
+
+  <h3>Payments</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/payments/create-intent</td><td><span class="auth-badge">JWT rider</span></td><td>Create Stripe PaymentIntent. Body: <code>trip_id</code>, <code>request_id</code>. Returns <code>client_secret</code>.</td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/payments/webhook</td><td>Stripe sig</td><td>Stripe event webhook. On success: marks payment succeeded + calls <code>accept_ride_request()</code>.</td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/payments/trip/:tripId</td><td><span class="auth-badge">JWT driver</span></td><td>Driver: see all succeeded payments for their trip</td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/payments/my</td><td><span class="auth-badge">JWT rider</span></td><td>Rider: full payment history</td></tr>
+  </table>
+
+  <h3>Ratings, Profile, Notifications, History</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/ratings</td><td><span class="auth-badge">JWT</span></td><td>Submit rating. Body: <code>trip_id</code>, <code>rated_id</code>, <code>stars</code> (1–5), <code>comment</code></td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/ratings/driver/:profileId</td><td><span class="auth-badge">JWT</span></td><td>All ratings for a driver + avg_rating</td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/me</td><td><span class="auth-badge">JWT</span></td><td>Current user's profile</td></tr>
+    <tr><td><span class="method put">PUT</span></td><td class="endpoint">/api/me</td><td><span class="auth-badge">JWT</span></td><td>Update: <code>full_name</code>, <code>phone</code>, <code>avatar_url</code>, <code>about_me</code>, <code>role</code></td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/notifications</td><td><span class="auth-badge">JWT</span></td><td>Notification feed. Param: <code>unread_only</code></td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/notifications/:id/read</td><td><span class="auth-badge">JWT</span></td><td>Mark one notification read</td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/api/notifications/read-all</td><td><span class="auth-badge">JWT</span></td><td>Mark all notifications read</td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/rider/history</td><td><span class="auth-badge">JWT rider</span></td><td>Rider's request history. Params: <code>status</code>, <code>page</code>, <code>limit</code></td></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/api/driver/history</td><td><span class="auth-badge">JWT driver</span></td><td>Driver's trip history with request counts</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — AUTH
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">5</div>
+    <h2>Authentication &amp; Authorization</h2>
+  </div>
+
+  <h3>How It Works</h3>
+  <div class="flow">
+    <div>
+      <div class="flow-box">User Signs Up</div>
+      <div class="flow-label">email + password</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box green">Supabase Auth</div>
+      <div class="flow-label">creates auth.users row</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box purple">DB Trigger</div>
+      <div class="flow-label">auto-creates profiles row</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box orange">Onboarding</div>
+      <div class="flow-label">user picks role</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box green">JWT Token</div>
+      <div class="flow-label">stored in AsyncStorage</div>
+    </div>
+  </div>
+
+  <h3>Token Flow on API Requests</h3>
+  <div class="flow">
+    <div>
+      <div class="flow-box outline">Client</div>
+      <div class="flow-label">sends Bearer token</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box">Auth Middleware</div>
+      <div class="flow-label">verifies JWT via Supabase</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box purple">Fetch Profile</div>
+      <div class="flow-label">attaches req.profile</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div>
+      <div class="flow-box green">Route Handler</div>
+      <div class="flow-label">uses req.user + req.profile</div>
+    </div>
+  </div>
+
+  <h3>Two Supabase Keys</h3>
+  <div class="two-col">
+    <div class="card card-blue">
+      <h4>🔑 Service Role Key (Backend)</h4>
+      <p style="font-size:13px">Used by the Node.js backend. Bypasses all Row Level Security policies. Used for admin operations like inserting notifications on behalf of users.</p>
+      <code>SUPABASE_SERVICE_KEY</code>
+    </div>
+    <div class="card card-green">
+      <h4>🔑 Anon Key (Frontend / Mobile)</h4>
+      <p style="font-size:13px">Used by the React web frontend and Expo mobile app. Subject to all Row Level Security policies — users can only access their own data.</p>
+      <code>EXPO_PUBLIC_SUPABASE_ANON_KEY</code>
+    </div>
+  </div>
+
+  <h3>Role-Based Access</h3>
+  <table class="api-table">
+    <tr><th>Action</th><th>Driver</th><th>Rider</th></tr>
+    <tr><td>Create trips</td><td>✅</td><td>❌</td></tr>
+    <tr><td>Request a seat</td><td>❌</td><td>✅</td></tr>
+    <tr><td>Accept / deny requests</td><td>✅</td><td>❌</td></tr>
+    <tr><td>Cancel own request</td><td>❌</td><td>✅</td></tr>
+    <tr><td>Browse / search trips</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Initiate payment</td><td>❌</td><td>✅</td></tr>
+    <tr><td>Rate driver after trip</td><td>❌</td><td>✅</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — MATCHER
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">6</div>
+    <h2>Ride Matching Algorithm</h2>
+  </div>
+
+  <p>The <strong>Matcher</strong> is a standalone Python FastAPI microservice that ranks available trips for a given rider using a weighted scoring formula based on geography.</p>
+
+  <h3>Algorithm Steps</h3>
+  <div class="flow" style="flex-direction:column; align-items:flex-start; gap:12px">
+    <div style="display:flex; align-items:center; gap:12px; width:100%">
+      <div class="flow-box" style="min-width:180px; text-align:center">1. Receive trips</div>
+      <span style="color:#6b7280; font-size:13px">Backend sends rider GPS + list of nearby open trips to <code>POST /rank</code></span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; width:100%">
+      <div class="flow-box purple" style="min-width:180px; text-align:center">2. Pickup miles</div>
+      <span style="color:#6b7280; font-size:13px">Haversine distance: <strong>rider → trip origin</strong>. How far the rider has to travel to the pickup point.</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; width:100%">
+      <div class="flow-box orange" style="min-width:180px; text-align:center">3. Detour miles</div>
+      <span style="color:#6b7280; font-size:13px"><code>(origin → rider → dest) − (origin → dest)</code>. Extra distance the driver takes by picking up this rider.</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; width:100%">
+      <div class="flow-box" style="min-width:180px; text-align:center">4. Normalise</div>
+      <span style="color:#6b7280; font-size:13px">Both metrics normalised to [0, 1] within the current batch of trips.</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; width:100%">
+      <div class="flow-box green" style="min-width:180px; text-align:center">5. Score &amp; Sort</div>
+      <span style="color:#6b7280; font-size:13px"><strong>score = 0.4 × norm_pickup + 0.6 × norm_detour</strong>. Sorted ascending — lower score = better match.</span>
+    </div>
+  </div>
+
+  <h3>Scoring Formula</h3>
+  <pre class="code-block">score = (0.4 × normalised_pickup_miles) + (0.6 × normalised_detour_miles)
+
+# Lower score = better match for the rider
+# Weights: detour (driver convenience) weighted more than pickup distance
+# ETA = (pickup_miles + trip distance) / 30 mph (estimated)</pre>
+
+  <h3>Fallback Behaviour</h3>
+  <div class="warn-box">If the matcher service is unavailable (e.g. container is down), the backend automatically falls back to returning unranked results sorted by departure time. A <code>warning</code> field is included in the response. The app continues to function normally.</div>
+
+  <h3>Matcher API</h3>
+  <table class="api-table">
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+    <tr><td><span class="method get">GET</span></td><td class="endpoint">/health</td><td>Returns <code>{"status":"ok"}</code></td></tr>
+    <tr><td><span class="method post">POST</span></td><td class="endpoint">/rank</td><td>Body: <code>{rider_lat, rider_lng, trips[]}</code>. Returns ranked trips with <code>pickup_miles</code>, <code>detour_miles</code>, <code>score</code>, <code>eta_minutes</code>.</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 — DATABASE SCHEMA
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">7</div>
+    <h2>Database Schema &amp; Tables</h2>
+  </div>
+
+  <p>All tables live in Supabase (PostgreSQL). Applied via two migration files in <code>supabase/migrations/</code>.</p>
+
+  <!-- profiles -->
+  <div class="db-table">
+    <div class="db-table-header">👤 profiles</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">Primary key, auto-generated</span></div>
+    <div class="db-table-row"><span class="db-col-name">user_id<span class="db-fk">FK</span><span class="db-uq">UQ</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ auth.users(id) ON DELETE CASCADE</span></div>
+    <div class="db-table-row"><span class="db-col-name">full_name</span><span class="db-col-type">text</span><span class="db-col-note">Display name</span></div>
+    <div class="db-table-row"><span class="db-col-name">phone</span><span class="db-col-type">text</span><span class="db-col-note">Contact number</span></div>
+    <div class="db-table-row"><span class="db-col-name">role</span><span class="db-col-type">text</span><span class="db-col-note">CHECK IN ('rider', 'driver')</span></div>
+    <div class="db-table-row"><span class="db-col-name">avatar_url</span><span class="db-col-type">text</span><span class="db-col-note">Public URL of profile photo (Supabase Storage)</span></div>
+    <div class="db-table-row"><span class="db-col-name">about_me</span><span class="db-col-type">text</span><span class="db-col-note">Max 300 characters bio</span></div>
+    <div class="db-table-row"><span class="db-col-name">avg_rating</span><span class="db-col-type">numeric(3,2)</span><span class="db-col-note">Auto-updated by trigger after new rating</span></div>
+    <div class="db-table-row"><span class="db-col-name">created_at</span><span class="db-col-type">timestamptz</span><span class="db-col-note">DEFAULT now()</span></div>
+  </div>
+
+  <!-- trips -->
+  <div class="db-table">
+    <div class="db-table-header">🚗 trips</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">Primary key</span></div>
+    <div class="db-table-row"><span class="db-col-name">driver_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id) ON DELETE CASCADE</span></div>
+    <div class="db-table-row"><span class="db-col-name">from_address</span><span class="db-col-type">text</span><span class="db-col-note">Human-readable pickup address (NOT NULL)</span></div>
+    <div class="db-table-row"><span class="db-col-name">from_lat / from_lng</span><span class="db-col-type">double precision</span><span class="db-col-note">Pickup GPS coordinates (NOT NULL)</span></div>
+    <div class="db-table-row"><span class="db-col-name">to_address</span><span class="db-col-type">text</span><span class="db-col-note">Human-readable destination (NOT NULL)</span></div>
+    <div class="db-table-row"><span class="db-col-name">to_lat / to_lng</span><span class="db-col-type">double precision</span><span class="db-col-note">Destination GPS coordinates (NOT NULL)</span></div>
+    <div class="db-table-row"><span class="db-col-name">depart_time</span><span class="db-col-type">timestamptz</span><span class="db-col-note">Scheduled departure (NOT NULL)</span></div>
+    <div class="db-table-row"><span class="db-col-name">seats_total</span><span class="db-col-type">integer</span><span class="db-col-note">CHECK &gt; 0</span></div>
+    <div class="db-table-row"><span class="db-col-name">seats_available</span><span class="db-col-type">integer</span><span class="db-col-note">CHECK &gt;= 0 and &lt;= seats_total. Decrements on accept.</span></div>
+    <div class="db-table-row"><span class="db-col-name">price_per_seat</span><span class="db-col-type">numeric(10,2)</span><span class="db-col-note">CHECK &gt;= 0. Default 0 (free ride)</span></div>
+    <div class="db-table-row"><span class="db-col-name">notes</span><span class="db-col-type">text</span><span class="db-col-note">Optional driver notes, max 500 chars</span></div>
+    <div class="db-table-row"><span class="db-col-name">status</span><span class="db-col-type">text</span><span class="db-col-note">CHECK IN ('open', 'closed', 'cancelled'). Default 'open'</span></div>
+    <div class="db-table-row"><span class="db-col-name">distance_miles</span><span class="db-col-type">double precision</span><span class="db-col-note">From Google Maps Distance Matrix API</span></div>
+    <div class="db-table-row"><span class="db-col-name">duration_minutes</span><span class="db-col-type">integer</span><span class="db-col-note">From Google Maps Distance Matrix API</span></div>
+    <div class="db-table-row"><span class="db-col-name">created_at</span><span class="db-col-type">timestamptz</span><span class="db-col-note">DEFAULT now()</span></div>
+  </div>
+
+  <!-- ride_requests -->
+  <div class="db-table">
+    <div class="db-table-header">📩 ride_requests</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note"></span></div>
+    <div class="db-table-row"><span class="db-col-name">trip_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ trips(id) ON DELETE CASCADE</span></div>
+    <div class="db-table-row"><span class="db-col-name">rider_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id) ON DELETE CASCADE</span></div>
+    <div class="db-table-row"><span class="db-col-name">status</span><span class="db-col-type">text</span><span class="db-col-note">CHECK IN ('pending', 'accepted', 'denied', 'cancelled'). Default 'pending'</span></div>
+    <div class="db-table-row"><span class="db-col-name">created_at / updated_at</span><span class="db-col-type">timestamptz</span><span class="db-col-note">updated_at auto-set by trigger</span></div>
+    <div class="db-table-row"><span class="db-col-name">(trip_id, rider_id)<span class="db-uq">UQ</span></span><span class="db-col-type"></span><span class="db-col-note">One request per rider per trip</span></div>
+  </div>
+
+  <!-- payments -->
+  <div class="db-table">
+    <div class="db-table-header">💳 payments</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note"></span></div>
+    <div class="db-table-row"><span class="db-col-name">rider_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id)</span></div>
+    <div class="db-table-row"><span class="db-col-name">trip_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ trips(id)</span></div>
+    <div class="db-table-row"><span class="db-col-name">request_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ ride_requests(id), nullable</span></div>
+    <div class="db-table-row"><span class="db-col-name">stripe_payment_intent<span class="db-uq">UQ</span></span><span class="db-col-type">text</span><span class="db-col-note">Stripe PaymentIntent ID (e.g. pi_...)</span></div>
+    <div class="db-table-row"><span class="db-col-name">amount_cents</span><span class="db-col-type">integer</span><span class="db-col-note">Amount in cents (e.g. 500 = $5.00)</span></div>
+    <div class="db-table-row"><span class="db-col-name">currency</span><span class="db-col-type">text</span><span class="db-col-note">Default 'usd'</span></div>
+    <div class="db-table-row"><span class="db-col-name">status</span><span class="db-col-type">text</span><span class="db-col-note">CHECK IN ('pending', 'succeeded', 'failed', 'refunded')</span></div>
+    <div class="db-table-row"><span class="db-col-name">created_at / updated_at</span><span class="db-col-type">timestamptz</span><span class="db-col-note"></span></div>
+  </div>
+
+  <!-- ratings -->
+  <div class="db-table">
+    <div class="db-table-header">⭐ ratings</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note"></span></div>
+    <div class="db-table-row"><span class="db-col-name">trip_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ trips(id)</span></div>
+    <div class="db-table-row"><span class="db-col-name">rater_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id) — who submitted the rating</span></div>
+    <div class="db-table-row"><span class="db-col-name">rated_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id) — who was rated (driver)</span></div>
+    <div class="db-table-row"><span class="db-col-name">stars</span><span class="db-col-type">integer</span><span class="db-col-note">CHECK 1–5</span></div>
+    <div class="db-table-row"><span class="db-col-name">comment</span><span class="db-col-type">text</span><span class="db-col-note">Optional written review</span></div>
+    <div class="db-table-row"><span class="db-col-name">(trip_id, rater_id)<span class="db-uq">UQ</span></span><span class="db-col-type"></span><span class="db-col-note">One rating per rider per trip</span></div>
+  </div>
+
+  <!-- notifications -->
+  <div class="db-table">
+    <div class="db-table-header">🔔 notifications</div>
+    <div class="db-table-row"><span class="db-col-name">id<span class="db-pk">PK</span></span><span class="db-col-type">uuid</span><span class="db-col-note"></span></div>
+    <div class="db-table-row"><span class="db-col-name">user_id<span class="db-fk">FK</span></span><span class="db-col-type">uuid</span><span class="db-col-note">→ profiles(id)</span></div>
+    <div class="db-table-row"><span class="db-col-name">type</span><span class="db-col-type">text</span><span class="db-col-note">'request_received' | 'request_accepted' | 'request_denied' | 'request_cancelled'</span></div>
+    <div class="db-table-row"><span class="db-col-name">message</span><span class="db-col-type">text</span><span class="db-col-note">Human-readable notification text</span></div>
+    <div class="db-table-row"><span class="db-col-name">read</span><span class="db-col-type">boolean</span><span class="db-col-note">Default false</span></div>
+    <div class="db-table-row"><span class="db-col-name">metadata</span><span class="db-col-type">jsonb</span><span class="db-col-note">trip_id, request_id, rider_name, etc.</span></div>
+    <div class="db-table-row"><span class="db-col-name">created_at</span><span class="db-col-type">timestamptz</span><span class="db-col-note"></span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 8 — DB FUNCTIONS & TRIGGERS
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">8</div>
+    <h2>Database Functions &amp; Triggers</h2>
+  </div>
+
+  <h3>accept_ride_request(request_id uuid)</h3>
+  <div class="card card-blue">
+    <p style="font-size:13px">The most important function in the database. Called by the backend when a driver accepts a request. Uses PostgreSQL row-level locking to prevent two drivers from accidentally booking the same seat simultaneously.</p>
+  </div>
+  <pre class="code-block">1. SELECT ... FOR UPDATE on ride_request row  →  lock it
+2. Validate: status must be 'pending'
+3. SELECT ... FOR UPDATE on trips row          →  lock it
+4. Validate: trip status must be 'open'
+5. Validate: seats_available must be > 0
+6. UPDATE ride_requests SET status = 'accepted'
+7. UPDATE trips SET seats_available = seats_available - 1
+   IF seats_available - 1 = 0 THEN status = 'closed'
+8. RETURN updated request row</pre>
+
+  <h3>Triggers Summary</h3>
+  <table class="api-table">
+    <tr><th>Trigger</th><th>Table</th><th>When</th><th>What it does</th></tr>
+    <tr><td><code>on_auth_user_created</code></td><td>auth.users</td><td>AFTER INSERT</td><td>Calls <code>handle_new_user()</code> — creates a profile row automatically</td></tr>
+    <tr><td><code>set_ride_requests_updated_at</code></td><td>ride_requests</td><td>BEFORE UPDATE</td><td>Sets <code>updated_at = now()</code></td></tr>
+    <tr><td><code>set_payments_updated_at</code></td><td>payments</td><td>BEFORE UPDATE</td><td>Sets <code>updated_at = now()</code></td></tr>
+    <tr><td><code>on_rating_inserted</code></td><td>ratings</td><td>AFTER INSERT</td><td>Calls <code>update_driver_avg_rating()</code> — recalculates <code>avg_rating</code> on profiles</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 9 — RLS
+══════════════════════════════════════════════ -->
+<div class="content">
+  <div class="section-header">
+    <div class="section-number">9</div>
+    <h2>Row Level Security (RLS)</h2>
+  </div>
+  <p>Every table has RLS enabled. The frontend/mobile app uses the <strong>anon key</strong> so all access is subject to these policies. The backend uses the <strong>service role key</strong> which bypasses RLS.</p>
+
+  <table class="api-table">
+    <tr><th>Table</th><th>SELECT</th><th>INSERT</th><th>UPDATE</th></tr>
+    <tr><td>profiles</td><td>Any authenticated user</td><td>Own row only (<code>user_id = auth.uid()</code>)</td><td>Own row only</td></tr>
+    <tr><td>trips</td><td>Any authenticated user</td><td>Driver role only, own driver_id</td><td>Own trips only</td></tr>
+    <tr><td>ride_requests</td><td>Own requests OR requests on own trips</td><td>Rider role, open trip, not own trip</td><td>Own requests OR own trips</td></tr>
+    <tr><td>payments</td><td>Own payments OR payments on own trips</td><td>Own rider_id</td><td>Service role only</td></tr>
+    <tr><td>ratings</td><td>Any authenticated user</td><td>Own rater_id only</td><td>—</td></tr>
+    <tr><td>notifications</td><td>Own notifications only</td><td>Service role only</td><td>Own notifications only</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 10 — PAYMENT FLOW
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">10</div>
+    <h2>Payment Flow (Stripe)</h2>
+  </div>
+
+  <p>Cruze uses Stripe's <strong>PaymentIntent</strong> flow. Payment is initiated when a rider requests a paid seat, and the booking is only confirmed after Stripe confirms the payment via webhook.</p>
+
+  <h3>End-to-End Payment Flow</h3>
+  <div class="payment-flow">
+    <div class="pf-step">
+      <div class="pf-circle" style="background:#dbeafe">🙋</div>
+      <div class="pf-label">Rider Taps "Request &amp; Pay"</div>
+      <div class="pf-sub">TripDetailScreen</div>
+    </div>
+    <div class="pf-step">
+      <div class="pf-circle" style="background:#ede9fe">📩</div>
+      <div class="pf-label">Ride Request Created</div>
+      <div class="pf-sub">POST /api/trips/:id/request</div>
+    </div>
+    <div class="pf-step">
+      <div class="pf-circle" style="background:#fef3c7">💳</div>
+      <div class="pf-label">PaymentIntent Created</div>
+      <div class="pf-sub">POST /api/payments/create-intent</div>
+    </div>
+    <div class="pf-step">
+      <div class="pf-circle" style="background:#dcfce7">✅</div>
+      <div class="pf-label">Stripe Sheet Presented</div>
+      <div class="pf-sub">@stripe/stripe-react-native</div>
+    </div>
+    <div class="pf-step">
+      <div class="pf-circle" style="background:#d1fae5">🔔</div>
+      <div class="pf-label">Webhook Confirms</div>
+      <div class="pf-sub">POST /api/payments/webhook → accept_ride_request()</div>
+    </div>
+  </div>
+
+  <h3>Free Rides</h3>
+  <div class="info-box">If <code>price_per_seat = 0</code>, the payment flow is skipped entirely. The rider's request is created normally and waits for driver acceptance with no payment required.</div>
+
+  <h3>Local Development with Stripe CLI</h3>
+  <pre class="code-block">stripe listen --forward-to http://localhost:3001/api/payments/webhook
+# Copy the whsec_... signing secret to backend/.env as STRIPE_WEBHOOK_SECRET</pre>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 11 — SEAT BOOKING CONCURRENCY
+══════════════════════════════════════════════ -->
+<div class="content">
+  <div class="section-header">
+    <div class="section-number">11</div>
+    <h2>Seat Booking &amp; Concurrency Safety</h2>
+  </div>
+
+  <p>A key challenge in carpooling apps is preventing <strong>double-booking</strong> — two drivers accepting the same seat at the same millisecond. Cruze solves this entirely at the database level.</p>
+
+  <div class="two-col">
+    <div class="card card-red">
+      <h4>❌ Without Concurrency Control</h4>
+      <p style="font-size:13px">Two simultaneous accept requests both read <code>seats_available = 1</code>, both decrement to 0, resulting in <code>seats_available = -1</code> and an over-booked trip.</p>
+    </div>
+    <div class="card card-green">
+      <h4>✅ With accept_ride_request()</h4>
+      <p style="font-size:13px">The PostgreSQL function uses <code>SELECT ... FOR UPDATE</code> to acquire an exclusive row lock. The second transaction must wait until the first commits, then sees <code>seats_available = 0</code> and raises an error.</p>
+    </div>
+  </div>
+
+  <h3>Seat State Machine</h3>
+  <div class="flow">
+    <div><div class="flow-box outline">Trip Created</div><div class="flow-label">seats_available = seats_total</div></div>
+    <div class="flow-arrow">→</div>
+    <div><div class="flow-box">Request Accepted</div><div class="flow-label">seats_available - 1</div></div>
+    <div class="flow-arrow">→</div>
+    <div><div class="flow-box orange">seats_available = 0</div><div class="flow-label">status → 'closed'</div></div>
+    <div class="flow-arrow">→</div>
+    <div><div class="flow-box gray">No More Requests</div><div class="flow-label">RLS blocks insert</div></div>
+  </div>
+  <div class="flow" style="margin-top:0">
+    <div><div class="flow-box green">Rider Cancels</div><div class="flow-label">was accepted</div></div>
+    <div class="flow-arrow">→</div>
+    <div><div class="flow-box">seats_available + 1</div><div class="flow-label">trip re-opened if closed</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 12 — NOTIFICATIONS
+══════════════════════════════════════════════ -->
+<div class="content">
+  <div class="section-header">
+    <div class="section-number">12</div>
+    <h2>Notifications System</h2>
+  </div>
+
+  <table class="api-table">
+    <tr><th>Event</th><th>Who Gets Notified</th><th>Type</th></tr>
+    <tr><td>Rider requests a seat</td><td>Driver</td><td><code>request_received</code></td></tr>
+    <tr><td>Driver accepts request</td><td>Rider</td><td><code>request_accepted</code></td></tr>
+    <tr><td>Driver denies request</td><td>Rider</td><td><code>request_denied</code></td></tr>
+    <tr><td>Accepted rider cancels</td><td>Driver</td><td><code>request_cancelled</code></td></tr>
+  </table>
+
+  <div class="info-box">Notifications are inserted by the backend using the <strong>service role key</strong> (bypasses RLS), which allows the server to write notifications on behalf of any user. The web frontend polls every 30 seconds. The mobile app fetches on screen focus.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 13 — MOBILE APP SCREENS
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">13</div>
+    <h2>Mobile App — Screens &amp; Navigation</h2>
+  </div>
+
+  <h3>Navigation Structure</h3>
+  <div class="arch-diagram">
+    <pre>
+App.tsx
+└── AuthProvider
+    └── AppNavigator
+        ├── AuthNavigator  (no session OR no role set)
+        │   ├── LoginScreen
+        │   ├── SignupScreen
+        │   └── OnboardingScreen  (pick driver / rider)
+        │
+        └── TabNavigator  (authenticated + role set)
+            ├── HomeTab  →  HomeStack
+            │   ├── HomeScreen           (recommended trips / driver active trips)
+            │   ├── TripDetailScreen     (trip info, join, pay, cancel)
+            │   ├── DriverDashboardScreen (manage requests)
+            │   └── RatingScreen         (rate driver 1–5 stars)
+            │
+            ├── SearchTab  →  SearchStack  (riders only)
+            │   ├── SearchScreen          (browse all rides, filter, map view)
+            │   └── TripDetailScreen
+            │
+            ├── CreateTripTab  →  CreateTripStack  (drivers only)
+            │   └── CreateTripScreen      (post a new ride)
+            │
+            ├── MyTripsTab  →  MyTripsStack
+            │   ├── MyTripsScreen         (filter: upcoming / past / cancelled)
+            │   └── TripDetailScreen
+            │
+            └── ProfileTab  →  ProfileStack
+                └── ProfileScreen         (edit name, email, phone, bio, photo)
+    </pre>
+  </div>
+
+  <h3>All Screens</h3>
+  <div class="screens-grid">
+    <div class="screen-card"><div class="screen-icon">🔑</div><div><div class="screen-name">LoginScreen</div><div class="screen-desc">Email + password sign in via Supabase auth</div></div></div>
+    <div class="screen-card"><div class="screen-icon">📝</div><div><div class="screen-name">SignupScreen</div><div class="screen-desc">Create account with name, email, password</div></div></div>
+    <div class="screen-card"><div class="screen-icon">🎯</div><div><div class="screen-name">OnboardingScreen</div><div class="screen-desc">Pick role: Driver or Rider</div></div></div>
+    <div class="screen-card"><div class="screen-icon">🏠</div><div><div class="screen-name">HomeScreen</div><div class="screen-desc">Riders: recommended nearby rides. Drivers: active trips</div></div></div>
+    <div class="screen-card"><div class="screen-icon">🔍</div><div><div class="screen-name">SearchScreen</div><div class="screen-desc">Browse ALL rides. Filter by From/To/Date. Map toggle. Auto-loads on open.</div></div></div>
+    <div class="screen-card"><div class="screen-icon">🗺️</div><div><div class="screen-name">TripDetailScreen</div><div class="screen-desc">Full trip info, driver profile, seats, price, join/pay/cancel</div></div></div>
+    <div class="screen-card"><div class="screen-icon">➕</div><div><div class="screen-name">CreateTripScreen</div><div class="screen-desc">Drivers post rides: addresses, coords, time, seats, price</div></div></div>
+    <div class="screen-card"><div class="screen-icon">🧑‍✈️</div><div><div class="screen-name">DriverDashboardScreen</div><div class="screen-desc">Stats, pending request badges, accept/deny riders</div></div></div>
+    <div class="screen-card"><div class="screen-icon">📋</div><div><div class="screen-name">MyTripsScreen</div><div class="screen-desc">Upcoming / past / cancelled filter for riders and drivers</div></div></div>
+    <div class="screen-card"><div class="screen-icon">⭐</div><div><div class="screen-name">RatingScreen</div><div class="screen-desc">1–5 star rating + optional comment for driver</div></div></div>
+    <div class="screen-card"><div class="screen-icon">👤</div><div><div class="screen-name">ProfileScreen</div><div class="screen-desc">Edit name, email, phone, about me, profile photo upload</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 14 — USER FLOWS
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">14</div>
+    <h2>User Flows &amp; Journeys</h2>
+  </div>
+
+  <h3>Rider Journey — Finding &amp; Booking a Ride</h3>
+  <div class="flow" style="flex-direction:column; gap:10px; align-items:flex-start">
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box" style="min-width:160px">1. Open App</div>
+      <span style="font-size:13px; color:#6b7280">Home screen loads recommended rides sorted by proximity to GPS location</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box" style="min-width:160px">2. Search Tab</div>
+      <span style="font-size:13px; color:#6b7280">All available rides shown immediately — no search needed. Type "home" in From to filter.</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box purple" style="min-width:160px">3. Tap Trip</div>
+      <span style="font-size:13px; color:#6b7280">TripDetailScreen shows route, departure time, seats, price, and driver rating</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box orange" style="min-width:160px">4. Request Seat</div>
+      <span style="font-size:13px; color:#6b7280">If paid: Stripe payment sheet appears. Enter card details. Payment processed.</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box green" style="min-width:160px">5. Confirmed</div>
+      <span style="font-size:13px; color:#6b7280">Webhook confirms payment → seat reserved → notification sent → driver accepts/denies</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box" style="min-width:160px; background:#f59e0b">6. After Trip</div>
+      <span style="font-size:13px; color:#6b7280">Rate the driver 1–5 stars. Rating updates driver's avg_rating automatically.</span>
+    </div>
+  </div>
+
+  <h3>Driver Journey — Posting &amp; Managing a Ride</h3>
+  <div class="flow" style="flex-direction:column; gap:10px; align-items:flex-start; margin-top:16px">
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box" style="min-width:160px">1. Create Trip Tab</div>
+      <span style="font-size:13px; color:#6b7280">Enter From, To, date/time, seats available, price per seat, notes</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box purple" style="min-width:160px">2. Trip Posted</div>
+      <span style="font-size:13px; color:#6b7280">Trip appears in all rider searches immediately. Google Maps calculates distance.</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box orange" style="min-width:160px">3. Request Arrives</div>
+      <span style="font-size:13px; color:#6b7280">In-app notification received. Home screen shows pending badge on trip.</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box" style="min-width:160px">4. Driver Dashboard</div>
+      <span style="font-size:13px; color:#6b7280">Tap trip → expand → see rider name and phone. Tap ✓ to accept, ✕ to deny.</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; width:100%">
+      <div class="flow-box green" style="min-width:160px">5. Accepted</div>
+      <span style="font-size:13px; color:#6b7280">Seat count decrements. Rider notified. Trip closes when all seats filled.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 15 — DOCKER & LOCAL SETUP
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">15</div>
+    <h2>Docker &amp; Local Setup</h2>
+  </div>
+
+  <h3>Services in docker-compose.yml</h3>
+  <table class="api-table">
+    <tr><th>Service</th><th>Port</th><th>Healthcheck</th><th>Depends On</th></tr>
+    <tr><td><code>matcher</code></td><td>8000</td><td><code>python urllib</code> → <code>/health</code></td><td>—</td></tr>
+    <tr><td><code>backend</code></td><td>3001</td><td><code>curl</code> → <code>/health</code></td><td>matcher (healthy)</td></tr>
+    <tr><td><code>frontend</code></td><td>5173 → 80</td><td>—</td><td>backend</td></tr>
+  </table>
+
+  <h3>Step-by-Step Local Setup</h3>
+  <pre class="code-block"># 1. Clone and enter project
+cd /path/to/RideShareApp
+
+# 2. Create env files
+cp backend/.env.example  backend/.env
+cp frontend/.env.example frontend/.env
+cp matcher/.env.example  matcher/.env
+
+# 3. Fill in backend/.env
+SUPABASE_URL=https://xxx.supabase.co
+SUPABASE_SERVICE_KEY=service_role_key_here
+GOOGLE_MAPS_KEY=your_maps_key
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...   # from: stripe listen --forward-to localhost:3001/api/payments/webhook
+
+# 4. Fill in frontend/.env
+VITE_SUPABASE_URL=https://xxx.supabase.co
+VITE_SUPABASE_ANON_KEY=anon_key_here
+VITE_API_URL=http://localhost:3001
+VITE_GOOGLE_MAPS_KEY=your_maps_key
+
+# 5. Run Supabase migrations in Supabase SQL Editor:
+#    supabase/migrations/001_initial.sql
+#    supabase/migrations/002_additions.sql
+#    supabase/migrations/003_profile_about_me.sql
+
+# 6. Start all Docker services
+docker compose up --build
+
+# 7. In a separate terminal — run mobile app
+cd mobile
+cp .env.example .env   # fill in EXPO_PUBLIC_* vars
+npx expo start         # scan QR code with Expo Go app</pre>
+
+  <h3>Project File Structure</h3>
+  <pre class="code-block">RideShareApp/
+├── backend/                 Node.js Express API
+│   ├── routes/              trips.js  requests.js  payments.js
+│   │                        ratings.js  me.js  notifications.js  history.js
+│   ├── middleware/auth.js   JWT verification + profile attach
+│   ├── lib/                 supabase.js  maps.js  notifications.js
+│   ├── __tests__/           Jest integration tests
+│   └── index.js             Entry point
+├── frontend/                React 18 + Vite web app
+│   └── src/
+│       ├── pages/           Dashboard  TripDetail  CreateTrip  Profile...
+│       ├── components/      TripCard  MapView  PlacesAutocomplete...
+│       ├── contexts/        AuthContext.jsx
+│       └── lib/             api.js  supabase.js
+├── matcher/                 Python FastAPI microservice
+│   └── main.py              /rank endpoint + Haversine scoring
+├── mobile/                  React Native Expo app
+│   └── src/
+│       ├── screens/         All 11 screens
+│       ├── navigation/      AppNavigator  TabNavigator  stacks/
+│       ├── contexts/        AuthContext.tsx
+│       └── lib/             api.ts  supabase.ts
+├── supabase/migrations/     001_initial.sql  002_additions.sql  003_*.sql
+├── docker-compose.yml
+└── docs/
+    └── cruze-documentation.html   ← this file</pre>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 16 — ENV VARS
+══════════════════════════════════════════════ -->
+<div class="content">
+  <div class="section-header">
+    <div class="section-number">16</div>
+    <h2>Environment Variables</h2>
+  </div>
+
+  <h3>backend/.env</h3>
+  <table class="api-table">
+    <tr><th>Variable</th><th>Description</th><th>Required</th></tr>
+    <tr><td><code>SUPABASE_URL</code></td><td>Supabase project URL</td><td>✅</td></tr>
+    <tr><td><code>SUPABASE_SERVICE_KEY</code></td><td>Service role key (bypasses RLS)</td><td>✅</td></tr>
+    <tr><td><code>GOOGLE_MAPS_KEY</code></td><td>Server-side Maps API key (Distance Matrix)</td><td>Optional</td></tr>
+    <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Stripe secret key (<code>sk_test_...</code> or <code>sk_live_...</code>)</td><td>For payments</td></tr>
+    <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Stripe webhook signing secret (<code>whsec_...</code>)</td><td>For payments</td></tr>
+    <tr><td><code>PORT</code></td><td>Backend port (default 3001)</td><td>—</td></tr>
+    <tr><td><code>MATCHER_URL</code></td><td>Matcher service URL (set by Docker: <code>http://matcher:8000</code>)</td><td>—</td></tr>
+    <tr><td><code>FRONTEND_URL</code></td><td>Allowed CORS origin</td><td>—</td></tr>
+  </table>
+
+  <h3>mobile/.env</h3>
+  <table class="api-table">
+    <tr><th>Variable</th><th>Description</th><th>Required</th></tr>
+    <tr><td><code>EXPO_PUBLIC_SUPABASE_URL</code></td><td>Supabase project URL</td><td>✅</td></tr>
+    <tr><td><code>EXPO_PUBLIC_SUPABASE_ANON_KEY</code></td><td>Supabase anon key (public, subject to RLS)</td><td>✅</td></tr>
+    <tr><td><code>EXPO_PUBLIC_API_URL</code></td><td>Backend URL (e.g. <code>http://localhost:3001</code>)</td><td>✅</td></tr>
+    <tr><td><code>EXPO_PUBLIC_GOOGLE_MAPS_KEY</code></td><td>Google Maps key for react-native-maps</td><td>For maps</td></tr>
+    <tr><td><code>EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY</code></td><td>Stripe publishable key (<code>pk_test_...</code>)</td><td>For payments</td></tr>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 17 — FEATURE CHECKLIST
+══════════════════════════════════════════════ -->
+<div class="content page-break">
+  <div class="section-header">
+    <div class="section-number">17</div>
+    <h2>Complete Feature Checklist</h2>
+  </div>
+
+  <h3>Core Carpooling</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Driver posts trip with pickup location, destination, date/time, seat count, and price per seat</li>
+    <li><span class="check">✅</span> Riders browse ALL available rides by default — no location filter required</li>
+    <li><span class="check">✅</span> Filter rides by From text, To text, and date</li>
+    <li><span class="check">✅</span> GPS auto-detects rider location to sort rides by proximity</li>
+    <li><span class="check">✅</span> Map view shows all trip pickup points as tappable markers</li>
+    <li><span class="check">✅</span> Seat count decreases automatically and atomically when a rider is accepted</li>
+    <li><span class="check">✅</span> Trip automatically marked "full" (status: closed) when seats reach 0</li>
+    <li><span class="check">✅</span> Full seats shown as "Full" — no more requests allowed via RLS</li>
+    <li><span class="check">✅</span> If a confirmed rider cancels, their seat is restored and trip re-opens</li>
+    <li><span class="check">✅</span> Driver can cancel an entire trip</li>
+    <li><span class="check">✅</span> Google Maps calculates real distance and duration for each trip</li>
+  </ul>
+
+  <h3>Payments</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Stripe PaymentIntent flow — payment before booking confirmed</li>
+    <li><span class="check">✅</span> Stripe payment sheet shown natively in mobile app</li>
+    <li><span class="check">✅</span> Webhook confirms payment → booking finalized atomically</li>
+    <li><span class="check">✅</span> Free rides (price = $0) skip payment entirely</li>
+    <li><span class="check">✅</span> Driver can see how many riders have paid for their trip</li>
+    <li><span class="check">✅</span> Rider can view full payment history</li>
+  </ul>
+
+  <h3>Profile &amp; Accounts</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Edit full name</li>
+    <li><span class="check">✅</span> Edit email address (Supabase sends confirmation email)</li>
+    <li><span class="check">✅</span> Edit phone number</li>
+    <li><span class="check">✅</span> Edit "About Me" bio (up to 300 characters)</li>
+    <li><span class="check">✅</span> Upload profile photo from camera roll (Supabase Storage)</li>
+    <li><span class="check">✅</span> View average star rating on profile</li>
+    <li><span class="check">✅</span> Role selection during onboarding (driver or rider)</li>
+  </ul>
+
+  <h3>Driver Tools</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Driver Dashboard with stats (active trips, pending requests, total trips)</li>
+    <li><span class="check">✅</span> Pending request badge shown on each trip card</li>
+    <li><span class="check">✅</span> Accept request → seat decrements, rider notified</li>
+    <li><span class="check">✅</span> Deny request → rider notified, seat stays available</li>
+    <li><span class="check">✅</span> See rider name and phone when reviewing request</li>
+  </ul>
+
+  <h3>Ratings &amp; Trust</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Rider rates driver 1–5 stars after accepted trip</li>
+    <li><span class="check">✅</span> Optional written comment on rating</li>
+    <li><span class="check">✅</span> Driver's average rating shown on their profile and all trip cards</li>
+    <li><span class="check">✅</span> Avg rating auto-recalculated in database after each new rating</li>
+  </ul>
+
+  <h3>Trip History &amp; Status</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> My Trips screen for both drivers and riders</li>
+    <li><span class="check">✅</span> Filter by: Upcoming, Past, Cancelled</li>
+    <li><span class="check">✅</span> Trip statuses: open, closed, cancelled</li>
+    <li><span class="check">✅</span> Request statuses: pending, accepted, denied, cancelled</li>
+  </ul>
+
+  <h3>Notifications</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> Driver notified when rider requests a seat</li>
+    <li><span class="check">✅</span> Rider notified when driver accepts or denies</li>
+    <li><span class="check">✅</span> Driver notified when confirmed rider cancels</li>
+    <li><span class="check">✅</span> Mark individual or all notifications as read</li>
+  </ul>
+
+  <h3>Infrastructure</h3>
+  <ul class="checklist">
+    <li><span class="check">✅</span> 3 Docker containerised services with health checks</li>
+    <li><span class="check">✅</span> Concurrency-safe booking via PostgreSQL row-level locks</li>
+    <li><span class="check">✅</span> Row Level Security on all 6 tables</li>
+    <li><span class="check">✅</span> Stripe webhook signature verification</li>
+    <li><span class="check">✅</span> CI/CD GitHub Actions pipeline</li>
+    <li><span class="check">✅</span> Test suites: Vitest, Jest+Supertest, Pytest</li>
+  </ul>
+
+  <hr class="divider">
+  <p style="text-align:center; color:#9ca3af; font-size:13px">Cruze Campus Carpooling Platform · Built with React Native, Node.js, Python, Supabase, Stripe · March 2026</p>
+</div>
+
+<!-- Print Button -->
+<button class="print-btn no-print" onclick="window.print()">🖨️ Save as PDF</button>
+
+</body>
+</html>

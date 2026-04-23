@@ -1,0 +1,11 @@
+{
+  "name": "cruze",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --names \"backend,frontend,matcher\" --prefix-colors \"cyan,magenta,yellow\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\" \"cd matcher && uvicorn main:app --reload --port 8000\"",
+    "install:all": "npm --prefix backend install && npm --prefix frontend install && pip3 install -r matcher/requirements.txt"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

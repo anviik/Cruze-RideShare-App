@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.Python
+venv/
+env/
+.env/
+.venv/
+*.egg-info/
+dist/
+.eggs/
+pip-selfcheck.json
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Environment files – never commit these
+.env
+.env.*
+*.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+backend/.env
+frontend/.env
+matcher/.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Coverage
+coverage/
+*.lcov
+
+# Vite
+.vite/
+
+# Misc
+*.pem
+.vercel
